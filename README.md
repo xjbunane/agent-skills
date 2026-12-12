@@ -89,6 +89,8 @@ test -r "$HOME/.agents/skills/buddy-handoff/SKILL.md" && echo "SKILL.md 可读"
 
 ## 使用 buddy-handoff
 
+常用回复和各阶段可复制的话术见 [buddy-handoff 使用速查](docs/buddy-handoff-usage.md)。
+
 ### 1. 在原对话里生成交接文档
 
 如果改动一句话就能说清，直接交给一个 agent 通常更省事。需要把多轮讨论、已确认的边界或复杂的验证条件带给接手方时，就适合用 `buddy-handoff`。所有任务共用一份模板，按需展开，无需选择模式。
