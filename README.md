@@ -26,6 +26,8 @@ npx skills@latest add xjbunane/agent-skills --skill buddy-handoff -a codex -y
 
 ### 1. 在原对话里生成交接文档
 
+如果改动一句话就能说清，直接交给一个 agent 通常更省事。需要把多轮讨论、已确认的边界或复杂的验证条件带给接手方时，就适合用 `buddy-handoff`。所有任务共用一份模板，按需展开，无需选择模式。
+
 在 Codex 中手动调用 `$buddy-handoff`。例如，确认了导出指南的改动后，可以这样提要求。
 
 ```text
@@ -66,7 +68,7 @@ $buddy-handoff 把刚才确认的导出指南改动交给 WorkBuddy。
 如需返修，沿用原问题编号并保留历史裁决。
 ```
 
-[查看轻量交接示例](skills/buddy-handoff/assets/example-handoff.md) · [查看交接模板](skills/buddy-handoff/assets/handoff-template.md)
+[查看交接示例](skills/buddy-handoff/assets/example-handoff.md) · [查看交接模板](skills/buddy-handoff/assets/handoff-template.md)
 
 ## 更新
 
