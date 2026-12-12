@@ -6,6 +6,15 @@
 
 ## 安装到 Codex
 
+| 方式 | 适用场景 | 更新方式 |
+| --- | --- | --- |
+| npx 安装 | 直接使用技能，可选全局或项目范围 | `npx skills@latest update` |
+| Git + 符号链接 | 本地维护技能，修改直接进入 Git 工作区 | `git pull --ff-only` |
+
+同一安装位置选一种方式。已有源码链接时，跳过 npx 安装和更新。
+
+### 方式一 · npx 安装
+
 准备好 Git 和带有 `npx` 的 Node.js。下面两种安装范围选一种即可。
 
 **所有项目都能用**
@@ -20,7 +29,63 @@ npx skills@latest add xjbunane/agent-skills --skill buddy-handoff -a codex -g -y
 npx skills@latest add xjbunane/agent-skills --skill buddy-handoff -a codex -y
 ```
 
-如果你已经手动把 `.agents/skills/buddy-handoff` 链接到本地源码，请跳过安装，直接用 Git 更新源码。
+### 方式二 · Git + 符号链接
+
+这种方式只需要 Git 和系统的链接命令。Codex 通过用户目录下的链接读取仓库中的 `skills/buddy-handoff`，所有项目都能使用。
+
+在计划长期存放源码的位置克隆仓库。已有本地仓库时，直接进入仓库根目录。
+
+```sh
+git clone https://github.com/xjbunane/agent-skills.git
+cd agent-skills
+```
+
+**已有安装时**，先检查 `~/.agents/skills/buddy-handoff`。如果已经指向当前源码，只需验证链接。如果是普通目录，先将它完整备份到技能目录之外，例如 `~/.agents/skill-backups/buddy-handoff-日期/`，核对本地改动后再移走原目录。若是其他链接，先确认目标，保留目标源码。以下命令遇到同名入口会停止。
+
+#### Windows PowerShell
+
+在仓库根目录执行。若系统提示缺少创建符号链接的权限，可启用 Windows 开发人员模式，或使用管理员 PowerShell。
+
+```powershell
+$source = (Resolve-Path -LiteralPath './skills/buddy-handoff' -ErrorAction Stop).Path
+$skillsDir = Join-Path $HOME '.agents/skills'
+$link = Join-Path $skillsDir 'buddy-handoff'
+New-Item -ItemType Directory -Path $skillsDir -Force | Out-Null
+if (Get-Item -LiteralPath $link -Force -ErrorAction SilentlyContinue) {
+    throw "已有安装，请先检查 $link"
+}
+New-Item -ItemType SymbolicLink -Path $link -Target $source
+```
+
+验证时，`LinkType` 应为 `SymbolicLink`，`Target` 应指向仓库中的技能目录，最后一行应返回 `True`。
+
+```powershell
+Get-Item -LiteralPath "$HOME/.agents/skills/buddy-handoff" | Format-List LinkType, Target
+Test-Path -LiteralPath "$HOME/.agents/skills/buddy-handoff/SKILL.md" -PathType Leaf
+```
+
+#### macOS / Linux
+
+在仓库根目录执行。
+
+```sh
+source_dir="$(pwd -P)/skills/buddy-handoff"
+link="$HOME/.agents/skills/buddy-handoff"
+if [ -e "$link" ] || [ -L "$link" ]; then
+    echo "已有安装，请先检查 $link"
+elif [ -f "$source_dir/SKILL.md" ]; then
+    mkdir -p "$HOME/.agents/skills" && ln -s "$source_dir" "$link"
+else
+    echo "请在 agent-skills 仓库根目录执行"
+fi
+```
+
+验证时应显示仓库中的技能目录，并输出 `SKILL.md 可读`。
+
+```sh
+readlink "$HOME/.agents/skills/buddy-handoff"
+test -r "$HOME/.agents/skills/buddy-handoff/SKILL.md" && echo "SKILL.md 可读"
+```
 
 ## 使用 buddy-handoff
 
@@ -72,13 +137,20 @@ $buddy-handoff 把刚才确认的导出指南改动交给 WorkBuddy。
 
 ## 更新
 
-按最初的安装范围选择一条命令，只更新 `buddy-handoff`。
+**npx 安装**按最初的安装范围选择一条命令，只更新 `buddy-handoff`。
 
 | 安装范围 | 更新命令 |
 | --- | --- |
 | 全局 | `npx skills@latest update buddy-handoff -g` |
 | 当前项目 | 在项目根目录执行 `npx skills@latest update buddy-handoff -p` |
 
-如果手动链接到了本地源码，在 `agent-skills` 仓库中执行 `git pull --ff-only` 即可。保留现有符号链接，无需重新安装。
+**源码符号链接**在 `agent-skills` 仓库根目录执行以下命令。先检查并保存本地改动，再拉取整个仓库的更新。
+
+```sh
+git status --short
+git pull --ff-only
+```
+
+仓库路径保持不变时，原链接继续生效。若移动了仓库，请重新建立指向新位置的链接。
 
 更多选项见 [Skills CLI 命令参考](https://github.com/vercel-labs/skills/blob/main/docs/commands.md)。
