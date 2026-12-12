@@ -1,0 +1,10 @@
+# Generated handoff drafts and previews
+/.scratch/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Local OpenIdea state
+/.openidea/
